@@ -1,0 +1,4 @@
+interface:
+  display_name: "Writing Like Toyamarinyon"
+  short_description: "toyamarinyonらしい構成と文体で技術記事を書く"
+  default_prompt: "Use $writing-like-toyamarinyon to draft, revise, or critique Japanese writing in toyamarinyon style."
