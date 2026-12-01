@@ -1,0 +1,14 @@
+{
+  "name": "toyamarinyon-skills",
+  "owner": {
+    "name": "Toyamarinyon"
+  },
+  "plugins": [
+    {
+      "name": "toyamarinyon-skills",
+      "source": "./",
+      "category": "Productivity"
+    }
+  ],
+  "description": "Reusable workflows by Toyamarinyon."
+}

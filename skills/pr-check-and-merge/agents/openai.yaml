@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR Check and Merge"
+  short_description: "Open a PR, fix failing checks, and merge"
+  default_prompt: "Use $pr-check-and-merge to open a pull request, fix any issues flagged by the checks, and merge it once all checks pass."
