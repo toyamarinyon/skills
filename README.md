@@ -6,6 +6,7 @@ Toyamarinyon が普段使っている作業手順をまとめた、Codex と Cla
 
 | スキル | できること |
 | --- | --- |
+| [html-to-markdown](skills/html-to-markdown/SKILL.md) | HTMLをMarkdownに変換し、必要に応じて判定をデバッグします。 |
 | [pr-check-and-merge](skills/pr-check-and-merge/SKILL.md) | GitHub の PR を作成または再利用し、CI の指摘に対応して、必要なチェックとレビューを満たしたらマージします。 |
 
 `pr-check-and-merge` は GitHub にアクセスできる作業環境で使います。GitHub CLI を使う場合は、事前に `gh auth login` を済ませ、対象リポジトリで PR の作成やマージに必要な権限を確認してください。

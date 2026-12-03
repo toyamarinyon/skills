@@ -1,0 +1,3 @@
+interface:
+  display_name: "HTML to Markdown"
+  short_description: "HTMLを整理してMarkdownに変換"
