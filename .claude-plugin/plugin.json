@@ -1,6 +1,8 @@
 {
   "name": "toyamarinyon-skills",
-  "version": "0.1.0",
-  "description": "Reusable workflows by Toyamarinyon, starting with GitHub pull request checks and merging.",
-  "author": { "name": "Toyamarinyon" }
+  "version": "0.1.1",
+  "description": "Reusable workflows by Toyamarinyon, including HTML conversion and GitHub pull request management.",
+  "author": {
+    "name": "Toyamarinyon"
+  }
 }
