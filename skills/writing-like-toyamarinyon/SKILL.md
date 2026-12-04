@@ -1,6 +1,7 @@
 ---
 name: writing-like-toyamarinyon
-description: Write, revise, outline, or critique Japanese technical blog posts in toyamarinyon's style: gentle but clear, grounded in real team experience, and structured around problem framing, borrowed perspective, practical translation, and a modest close. Use when Codex needs to draft a new post, improve an existing article, analyze whether writing matches this voice, or turn notes into a toyamarinyon-like essay for engineering, teamwork, process, documentation, or AI-assisted development topics.
+description: >-
+  Write, revise, outline, or critique Japanese technical blog posts in toyamarinyon's style: gentle but clear, grounded in real team experience, and structured around problem framing, borrowed perspective, practical translation, and a modest close. Use when Codex needs to draft a new post, improve an existing article, analyze whether writing matches this voice, or turn notes into a toyamarinyon-like essay for engineering, teamwork, process, documentation, or AI-assisted development topics.
 ---
 
 # Writing Like Toyamarinyon
