@@ -1,0 +1,4 @@
+interface:
+  display_name: "Push Main"
+  short_description: "Commit, fast-forward main, and push to origin"
+  default_prompt: "Use $push-main to commit these changes, fast-forward main in the primary worktree, and push origin/main."
