@@ -1,0 +1,3 @@
+interface:
+  display_name: "Portless Stop"
+  short_description: "Stop Portless dev servers while keeping the proxy running"

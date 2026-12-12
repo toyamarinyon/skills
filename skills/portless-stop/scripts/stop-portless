@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+
+const { spawnSync } = require('node:child_process');
+const { setTimeout: delay } = require('node:timers/promises');
+
+const commandTimeoutMs = 5000;
+const shutdownTimeoutMs = 10000;
+
+function run(command, args) {
+  return spawnSync(command, args, {
+    encoding: 'utf8',
+    env: { ...process.env, LC_ALL: 'C' },
+    timeout: commandTimeoutMs,
+  });
+}
+
+function commandError(result) {
+  return [result.error?.message, result.stderr?.trim()].filter(Boolean).join(' | ')
+    || (result.signal ? 'signal ' + result.signal : 'exit ' + result.status);
+}
+
+function listTargets(stage) {
+  const result = run('portless', ['list', '--json']);
+  if (result.error?.code === 'ENOENT') {
+    throw new Error(stage + ': portless is missing from PATH. Use the environment that started the servers.');
+  }
+  if (result.status !== 0 || result.error) {
+    throw new Error(stage + ': portless list --json failed (' + commandError(result) + ').');
+  }
+
+  let routes;
+  try {
+    routes = JSON.parse(result.stdout)?.routes;
+  } catch (error) {
+    throw new Error(stage + ': portless list --json returned invalid JSON (' + error.message + ').');
+  }
+  if (!Array.isArray(routes) || routes.some(route =>
+    !Number.isSafeInteger(route?.pid) || route.pid < 0 || route.pid > 2147483647
+    || typeof route.hostname !== 'string'
+    || (route.pid > 0 && !Number.isFinite(route.registeredAt))
+  )) {
+    throw new Error(stage + ': unsupported Portless route data. Expected routes with a PID, hostname, and registration time for managed servers.');
+  }
+
+  const targets = new Map();
+  for (const route of routes) {
+    if (route.pid === 0) continue;
+    if (!targets.has(route.pid)) targets.set(route.pid, []);
+    targets.get(route.pid).push(route);
+  }
+  return targets;
+}
+
+function inspect(pid) {
+  const result = run('ps', ['-ww', '-p', String(pid), '-o', 'uid=', '-o', 'stat=', '-o', 'lstart=', '-o', 'command=']);
+  if (result.status !== 0 || result.error) {
+    try {
+      process.kill(pid, 0);
+    } catch (error) {
+      if (error.code === 'ESRCH') return null;
+    }
+    throw new Error('cannot inspect the process with ps (' + commandError(result) + '). Run outside the sandbox as the user who started Portless.');
+  }
+
+  const match = /^(\d+)\s+(\S+)\s+(.{24})\s+(.+)$/.exec(result.stdout.trim());
+  if (!match || !Number.isFinite(Date.parse(match[3]))) {
+    throw new Error('cannot read the process owner and start time from ps.');
+  }
+  if (match[2].startsWith('Z')) return null;
+  return { uid: Number(match[1]), startedAt: Date.parse(match[3]), command: match[4] };
+}
+
+function verifyTarget(pid, routes) {
+  const info = inspect(pid);
+  if (!info) return null;
+  if (info.uid !== process.getuid()) {
+    throw new Error('process belongs to another user.');
+  }
+  // Portless can appear as bin/portless or as its resolved dist/cli.js entry point.
+  const invocation = /^(?:(?:\S*\/)?node\s+)?(?:\S*\/)?(?:portless|portless\/dist\/cli\.js)(?:\s+(.*))?$/.exec(info.command);
+  if (!invocation || /^proxy(?:\s|$)/.test(invocation[1] || '')) {
+    throw new Error('PID does not identify a Portless app launcher.');
+  }
+  if (info.startedAt > Math.min(...routes.map(route => route.registeredAt))) {
+    throw new Error('process started after its route was registered. The PID may have been reused.');
+  }
+  return info;
+}
+
+async function main() {
+  if (!['darwin', 'linux'].includes(process.platform)) {
+    throw new Error('stop-portless requires macOS or Linux for process identity checks.');
+  }
+
+  const targets = listTargets('Before shutdown');
+  if (targets.size === 0) {
+    console.log('No managed Portless development servers found.');
+    return;
+  }
+
+  const pending = new Map();
+  for (const [pid, routes] of targets) {
+    const label = 'PID ' + pid + ' (' + routes.map(route => route.hostname).join(', ') + ')';
+    try {
+      const info = verifyTarget(pid, routes);
+      if (!info) continue;
+      process.kill(pid, 'SIGTERM');
+      pending.set(pid, { info, label });
+    } catch (error) {
+      if (error.code === 'ESRCH') continue;
+      console.error(label + ': could not send SIGTERM (' + error.message + ').');
+      process.exitCode = 1;
+    }
+  }
+
+  const deadline = Date.now() + shutdownTimeoutMs;
+  while (pending.size > 0) {
+    for (const [pid, { info, label }] of pending) {
+      try {
+        const current = inspect(pid);
+        if (current?.uid === info.uid && current.startedAt === info.startedAt) continue;
+        pending.delete(pid);
+        console.log(label + ': launcher exited.');
+      } catch (error) {
+        pending.delete(pid);
+        console.error(label + ': could not verify launcher exit (' + error.message + ').');
+        process.exitCode = 1;
+      }
+    }
+    if (pending.size === 0 || Date.now() >= deadline) break;
+    await delay(200);
+  }
+  for (const { label } of pending.values()) {
+    console.error(label + ': launcher still running 10 seconds after SIGTERM.');
+    process.exitCode = 1;
+  }
+
+  const remaining = listTargets('After shutdown');
+  for (const [pid, routes] of remaining) {
+    console.error('Managed routes still listed for PID ' + pid + ': ' + routes.map(route => route.hostname).join(', '));
+    process.exitCode = 1;
+  }
+  if (!process.exitCode) console.log('No managed Portless development server routes remain.');
+}
+
+main().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
