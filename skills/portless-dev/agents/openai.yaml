@@ -1,0 +1,3 @@
+interface:
+  display_name: "Portless Dev"
+  short_description: "Start a local dev server with Portless"

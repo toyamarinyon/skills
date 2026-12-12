@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! proxy_target=$(
+  { portless doctor --json 2>/dev/null || true; } |
+    node -e '
+      const { proxyTarget } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+      if (!/^https?:\/\/127\.0\.0\.1(?::[0-9]+)?$/.test(proxyTarget)) process.exit(1);
+      process.stdout.write(proxyTarget);
+    ' 2>/dev/null
+); then
+  printf '%s\n' 'proxy status unknown' >&2
+  exit 2
+fi
+
+if headers=$(curl --noproxy '*' --insecure --silent --head --max-time 2 "$proxy_target"); then
+  if ! awk 'tolower($1) == "x-portless:" && $2 ~ /^1\r?$/ { found = 1 } END { exit !found }' <<< "$headers"; then
+    printf '%s\n' 'proxy status unknown' >&2
+    exit 2
+  fi
+else
+  case $? in
+    7)
+      printf '%s\n' 'proxy not started' >&2
+      exit 1
+      ;;
+    *)
+      printf '%s\n' 'proxy status unknown' >&2
+      exit 2
+      ;;
+  esac
+fi
+
+if worktree_root=$(git rev-parse --show-toplevel 2>/dev/null) &&
+   ! git symbolic-ref --quiet HEAD >/dev/null; then
+  IFS= read -r -d '' primary_entry < <(git worktree list --porcelain -z)
+  primary_root=${primary_entry#worktree }
+
+  if [[ $worktree_root != "$primary_root" ]]; then
+    case "$worktree_root" in
+      */.codex/worktrees/*/*)
+        PORTLESS_PREFIX=$(basename "$(dirname "$worktree_root")")
+        ;;
+      *)
+        PORTLESS_PREFIX=$(basename "$(git rev-parse --absolute-git-dir)")
+        ;;
+    esac
+    export PORTLESS_PREFIX
+  fi
+fi
+
+exec portless "$@"

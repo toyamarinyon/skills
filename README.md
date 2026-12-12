@@ -7,6 +7,7 @@ Toyamarinyon が普段使っている作業手順をまとめた、Codex と Cla
 | スキル | できること |
 | --- | --- |
 | [html-to-markdown](skills/html-to-markdown/SKILL.md) | HTMLをMarkdownに変換し、必要に応じて判定をデバッグします。 |
+| [portless-dev](skills/portless-dev/SKILL.md) | Portless で開発サーバーを起動し、Codex App では画面をブラウザで開きます。 |
 | [pr-check-and-merge](skills/pr-check-and-merge/SKILL.md) | GitHub の PR を作成または再利用し、CI の指摘に対応して、必要なチェックとレビューを満たしたらマージします。 |
 | [push-main](skills/push-main/SKILL.md) | 変更をコミットし、メインのワークツリーで `main` に早送りマージして `origin/main` に push します。 |
 | [writing-like-toyamarinyon](skills/writing-like-toyamarinyon/SKILL.md) | Toyamarinyon の文体で、日本語の技術記事の構成づくり、執筆、推敲、講評を行います。 |
