@@ -1,6 +1,6 @@
 {
   "name": "toyamarinyon-skills",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Reusable workflows by Toyamarinyon, including HTML conversion, GitHub pull request management, and Japanese technical writing.",
   "author": {
     "name": "Toyamarinyon"
