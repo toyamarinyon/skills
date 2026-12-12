@@ -1,0 +1,4 @@
+interface:
+  display_name: "Install Repository Skill"
+  short_description: "Install skills for Codex and Claude Code"
+  default_prompt: "Use $repo-skill-install to add a GitHub skill for Codex and Claude Code in this Git worktree."
